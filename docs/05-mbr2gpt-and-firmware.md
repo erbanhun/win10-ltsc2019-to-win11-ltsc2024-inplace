@@ -54,6 +54,8 @@ MBR2GPT: Before the new system can boot properly you need to switch the firmware
 | D: | 427.00 GB | 未变 |
 | E: | 426.87 GB | 未变 |
 
+> 注：`mbr2gpt` 只新建 EFI 系统分区，不会额外创建 MSR 分区；转换前有 3 个主分区，转换后为 C + EFI + D + E 共 4 个分区（EFI 占用 C 尾部切出的约 100 MB 空间）。
+
 **注意**：如果转换成功但不改 BIOS 就重启，会进不了系统（旧的 MBR 引导方式已失效）——这是预期现象。转换完成后直接重启，开机按 **Del** 进 BIOS。
 
 ## 5.3 BIOS 设置（以 AMI BIOS 为例）

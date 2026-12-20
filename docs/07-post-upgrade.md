@@ -67,7 +67,7 @@ Remove-Item C:\Windows\Temp\*, $env:TEMP\* -Recurse -Force -ErrorAction Silently
 
 ## 7.4 驱动：WU 驱动轮 + Intel 芯片组两件套
 
-第 4 轮 WU 的**驱动更新**会自动装一批（本例 8 个：NVIDIA 显卡、Realtek 网卡、Intel ME/系统组件×2、Logitech 外设、Intel SoftwareComponent 等），无需重启。但两个设备依旧带黄色感叹号：
+第 4 轮 WU 的**驱动更新**会自动装一批（本例 8 个：显卡驱动、有线网卡、外设、Intel 管理引擎/系统组件等），无需重启。但两个设备依旧带黄色感叹号：
 
 | 设备 | 硬件 ID | 实际含义 |
 |---|---|---|
@@ -86,7 +86,10 @@ Remove-Item C:\Windows\Temp\*, $env:TEMP\* -Recurse -Force -ErrorAction Silently
    pnputil /add-driver "D:\Download\intel-chipset-10.1.37.7\AlderLakePCH-SSystem.inf" /install
    pnputil /scan-devices
    ```
-   返回码 **3010** 表示已安装、需重启完成绑定。重启后设备名变为 `Intel(R) SMBus - 7AA3`、`Intel(R) SPI (flash) Controller - 7AA4`，问题设备清零。
+   返回码 **3010** 表示已安装、需重启完成绑定。重启后设备名变为 `Intel(R) SMBus - 7AA3`、`Intel(R) SPI (flash) Controller - 7AA4`，问题设备清零。也可直接运行本仓库脚本：
+   ```powershell
+   .\scripts\07-fix-intel-chipset.ps1 -InfPath 'D:\Download\intel-chipset-10.1.37.7\AlderLakePCH-SSystem.inf'
+   ```
 5. 这类芯片组 INF 是 `Needs_NO_DRV` 风格（不含 `.sys` 文件，只负责把设备正确命名并解除 Code 28），属于现代 Intel 平台的**正常形态**，不必怀疑少装了驱动。
 
 > 替代方案：Intel 官网「Chipset INF Utility / Intel Chipset Device Software」`SetupChipset.exe`（约 100 MB，支持 Win11 x64，含 AlderLakePCH-S 目录），或主板厂商（H610 等）支持页的芯片组驱动包。同样以管理员运行。

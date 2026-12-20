@@ -4,7 +4,7 @@ LTSC 2019 是 1809 分支。本例起点是 **17763.316（2019-02 的补丁级�
 
 ## 4.1 升级前要做的准备
 
-1. **卸载与 Win11 不兼容的软件**。本例是 `VirtualBox 6.1.4`：
+1. **卸载与 Win11 不兼容的软件**。本例是 `VirtualBox 6.1.x` 旧版：
    - 控制面板正常卸载后，仍有残留：服务 `VBoxNetAdp`（运行中）与驱动 `VBoxNetAdp6.sys`、`VBoxNetLwf.sys`。
    - 管理员清理：
      ```cmd
@@ -15,7 +15,7 @@ LTSC 2019 是 1809 分支。本例起点是 **17763.316（2019-02 的补丁级�
      （若被占用，用 `PendingFileRenameOperations` 登记重启后删，或重启后再删。）
    - **注意**：某些安卓模拟器（如 MuMu）自带 `mumuvmmnetlwf.inf` 类驱动，文件名带 `VBox` 前缀但属于模拟器自身，不要误删；只清 `VBox*` 自己的。
    - VMware Workstation 升级到 17.x（本例已是 17.6.3）。
-2. 第三方杀软（本例为火绒）**补丁阶段可照常运行**，到真正跑 `setup.exe` 与 `mbr2gpt /convert` 前再退出。
+2. 第三方杀毒软件**补丁阶段可照常运行**，到真正跑 `setup.exe` 与 `mbr2gpt /convert` 前再退出。
 3. 关闭/处理“更新保护”类工具，并确认系统里没有遗留的“禁用更新”策略（如后文 [08](08-tweaks-and-update-policy.md) 提到的 `SetDisableUXWUAccess`、`NoAutoUpdate`）。
 
 ## 4.2 用脚本批量做 Windows Update

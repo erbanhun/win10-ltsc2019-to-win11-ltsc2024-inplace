@@ -41,16 +41,16 @@
 
 ```mermaid
 flowchart TD
-    A[1 评估：版本/硬件/TPM/分区/激活] --> B[2 清理 C 盘：缓存/更新包/卷影副本]
-    B --> C[3 备份：分区表 1MiB + C 分区镜像 + 记录导出]
-    C --> D[4 升级前补丁：把 LTSC 2019 打到最终补丁级]
-    D --> E[5 MBR2GPT: validate → convert]
-    E --> F[6 BIOS: CSM off / UEFI Only / Secure Boot / Intel PTT]
-    F --> G[7 挂载 LTSC 2024 ISO → setup.exe 保留个人文件和应用]
-    G --> H[8 升级后：多轮累积更新 ↔ 每轮回收空间]
-    H --> I[9 驱动补齐 + 激活 + 扩展回退窗口至 60 天]
-    I --> J[10 精简与 Windows Update 策略（可选）]
-    J --> K[11 稳定使用 → 60 天后清理 Windows.old 与旧镜像]
+    A["1 评估：版本/硬件/TPM/分区/激活"] --> B["2 清理 C 盘：缓存/更新包/卷影副本"]
+    B --> C["3 备份：分区表 1MiB + C 分区镜像 + 记录导出"]
+    C --> D["4 升级前补丁：LTSC 2019 打到最终补丁级"]
+    D --> E["5 MBR2GPT: validate -> convert"]
+    E --> F["6 BIOS: CSM off / UEFI Only / Secure Boot / Intel PTT"]
+    F --> G["7 挂载 LTSC 2024 ISO -> setup.exe 保留个人文件和应用"]
+    G --> H["8 升级后：多轮累积更新 + 每轮回收空间"]
+    H --> I["9 驱动补齐 + 激活 + 回退窗口延至 60 天"]
+    I --> J["10 精简与 Windows Update 策略（可选）"]
+    J --> K["11 稳定使用 -> 60 天后清理 Windows.old 与旧镜像"]
 ```
 
 ---
@@ -103,10 +103,14 @@ flowchart TD
 | [docs/07-post-upgrade.md](docs/07-post-upgrade.md) | 升级后多轮补丁、回收、激活、驱动补齐 |
 | [docs/08-tweaks-and-update-policy.md](docs/08-tweaks-and-update-policy.md) | Win11 低风险关闭项清单 + Windows Update 可控化策略 |
 | [docs/09-rollback-and-pitfalls.md](docs/09-rollback-and-pitfalls.md) | 回退三层方案、60 天后清理、常见报错速查表 |
+| [scripts/00-backup-partition-table.ps1](scripts/00-backup-partition-table.ps1) | 读取物理盘前 1 MiB（MBR+分区表）并校验、导出分区布局 |
 | [scripts/01-preflight-check.ps1](scripts/01-preflight-check.ps1) | 只读体检脚本（系统/TPM/安全启动/磁盘/空间） |
 | [scripts/02-reclaim-space.ps1](scripts/02-reclaim-space.ps1) | 空间回收脚本（DISM 组件清理 + WU/DO/Temp 缓存） |
 | [scripts/03-mbr2gpt.ps1](scripts/03-mbr2gpt.ps1) | MBR2GPT 交互脚本（先 validate，手输 YES 才 convert） |
 | [scripts/04-post-upgrade-maintenance.ps1](scripts/04-post-upgrade-maintenance.ps1) | 升级后维护脚本（回退窗口 60 天 + 激活 + WU 多轮更新 + 驱动搜索） |
+| [scripts/05-wu-policy.ps1](scripts/05-wu-policy.ps1) | Windows Update 可控化策略（自动下载通知安装 / 不推驱动 / 清旧禁用策略），`-Revert` 可还原 |
+| [scripts/06-win11-tweaks.ps1](scripts/06-win11-tweaks.ps1) | Win11 低风险精简（遥测/搜索联网/推荐/位置/DO/Edge/视觉/可选服务），`-Revert` 可还原 |
+| [scripts/07-fix-intel-chipset.ps1](scripts/07-fix-intel-chipset.ps1) | 安装 Intel 芯片组 INF，修复 `PCI 设备`/`SM 总线控制器` Code 28 |
 
 ---
 

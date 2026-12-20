@@ -11,7 +11,7 @@
 | 包管理器/工具缓存 | `uv`、`npm-cache`、`pip`、`.gradle/caches`、`.cache`（puppeteer/huggingface 等） | 13+ GB | `uv cache clean` / `npm cache clean --force` / `pip cache purge`；`.gradle` 需先停 Gradle/Java 进程 |
 | 浏览器端侧 AI 模型 | `...\Chrome\User Data\OptGuideOnDeviceModel\weights.bin` | 4.1 GB | “清除浏览数据”**不会**清它；见 3.3 |
 | 浏览器缓存 | Chrome `Default\Cache`、`Code Cache`、`component_crx_cache`、`screen_ai`…… | 1–2 GB | 优先用浏览器内置“清除浏览数据” |
-| 即时通讯/办公软件更新包 | 飞书 `update/update_downloading`、WPS `updatenew` | 3+ GB | 关闭程序后删旧安装包目录 |
+| 即时通讯/办公软件更新包 | 即时通讯客户端（典型：`update/update_downloading`）、办公套件（典型：`updatenew`） | 3+ GB | 关闭程序后删旧安装包目录 |
 | 显卡着色器缓存 | `AppData\Local\NVIDIA\DXCache` | ~1 GB | 可删，游戏/驱动自动重建。部分文件被驱动占用属正常 |
 | VS Code / Electron 应用缓存 | `Roaming\Code\Cache`、`CachedData`、`Crashpad`、`CachedExtensionVSIXs` | ~0.8 GB | 不要动 `User` 和 `agent-host` |
 | 更新器残留 | `Local\*-updater\installer.exe` | ~1 GB | 可删 |
@@ -31,7 +31,7 @@
 ## 3.2 手动清理顺序（示例）
 
 1. 先退出会锁文件的程序：浏览器、办公软件、即时通讯、杀软临时收起。
-2. 删各软件自身的缓存/更新包（飞书、WPS、VS Code、夸克等）。
+2. 删各软件自身的缓存/更新包（即时通讯、办公套件、社交/开发工具、网盘客户端等）。
 3. 命令行清：
    ```powershell
    uv cache clean                     # 如果装了 uv

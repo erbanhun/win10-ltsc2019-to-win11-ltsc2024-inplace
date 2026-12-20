@@ -45,7 +45,7 @@ manage-bde -status
 | 分区表 | GPT（需 MBR → GPT 转换）+ EFI 分区 | 单盘 MBR，3 个主分区，C 为活动+系统+引导分区 |
 | C 盘空间 | 微软最低约 20 GB；**建议 ≥ 30 GB**（够覆盖 `Windows.old` 生成与更新展开） | 仅 5.9 GB → 必须先清理（见 03） |
 | 授权 | 需与目标版本匹配的企业版许可（KMS/MAK/订阅） | 企业版 LTSC KMS，升级后 `slmgr /ato` 可续期 |
-| 拦路软件 | 不兼容的虚拟机/杀软 | VirtualBox 6.1.4（与 Win11 不兼容，需卸载并清残留）、VMware 17.6、火绒（升级 setup 前退出） |
+| 拦路软件 | 不兼容的虚拟机 / 杀软 | 示例：VirtualBox 6.1.4（与 Win11 不兼容，需卸载并清残留）、VMware Workstation 17.x、第三方杀软（升级 setup 前退出） |
 
 ## 1.2 路线对比（关键）
 

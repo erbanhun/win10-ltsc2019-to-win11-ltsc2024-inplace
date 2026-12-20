@@ -36,11 +36,11 @@
 ### 第三方自启动（往往比系统项更占资源）
 
 查询：`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`、`HKLM\...\Run`、启动文件夹、任务计划。
-禁用：设置 → 应用 → 启动，或任务管理器 → 启动应用；也可以写注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run` 对应值首字节改 `03`（`03 00 00 00 00 00 00 00 00 00 00 00` = 禁用；`02 …` = 启用）。本例将百度网盘 `BaiduYunDetect`、KimiCU Agent 的自启禁用了，重启后确认对应进程不再自启。
+禁用：设置 → 应用 → 启动，或任务管理器 → 启动应用；也可以写注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run` 对应值首字节改 `03`（`03 00 00 00 00 00 00 00 00 00 00 00` = 禁用；`02 …` = 启用）。例如把网盘客户端、某个 AI 助手的常驻自启项设为禁用，重启后在任务管理器里确认对应进程不再出现。
 
 ## 8.2 Windows Update：可控化，而不是关闭
 
-**结论：不要关闭自动更新**（企业版 LTSC 没有功能更新打扰，火绒运行时 Defender 实时保护关闭，安全补丁不能少）。相比完全禁用，推荐只做“可控化”：
+**结论：不要关闭自动更新**（企业版 LTSC 没有功能更新打扰；装有第三方杀软时 Defender 实时保护处于关闭状态，安全补丁不能少）。相比完全禁用，推荐只做“可控化”：
 
 ```powershell
 $wu = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
@@ -65,3 +65,5 @@ New-ItemProperty 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' -Name IsCo
 3. 服务还原需要记录的是 `StartType` 原值；计划任务需记录原 State；HKCU 二进制值用 base64 存。
 4. 提供“恢复默认”脚本；HKCU 类改完要提示“注销或重启后生效”。
 5. 不做不可逆改动；不直接删系统目录。
+
+对应脚本：`scripts/06-win11-tweaks.ps1`（8.1 的全部项，`-Revert` 还原）、`scripts/05-wu-policy.ps1`（8.2 的策略与旧策略清理，`-Revert` 还原）。两份脚本的备份逻辑都做了“已存在备份不覆盖首次记录的原值”，并在脚本目录生成 `tweaks-backup.json` / `wu-policy-backup.json`。
