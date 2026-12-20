@@ -27,7 +27,7 @@ if ($Revert) {
     if (-not (Test-Path -LiteralPath $bkFile)) { Write-Host ('ERROR: backup not found: ' + $bkFile); exit 1 }
     $bk = Get-Content -LiteralPath $bkFile -Raw -Encoding UTF8 | ConvertFrom-Json
     Log 'RESTORE Windows Update policy'
-    foreach ($it in @($bk.Reg)) {
+    foreach ($it in @($bk.Reg | Where-Object { $_ })) {
         $p = [string]$it.Path; $n = [string]$it.Name
         try {
             if (-not (Test-Path -LiteralPath $p)) { New-Item -Path $p -Force | Out-Null }
@@ -52,7 +52,7 @@ $seen = @{}
 if (Test-Path -LiteralPath $bkFile) {
     try {
         $old = Get-Content -LiteralPath $bkFile -Raw -Encoding UTF8 | ConvertFrom-Json
-        foreach ($o in @($old.Reg)) { [void]$items.Add($o); $seen[([string]$o.Path + '|' + [string]$o.Name)] = $true }
+        foreach ($o in @($old.Reg | Where-Object { $_ })) { [void]$items.Add($o); $seen[([string]$o.Path + '|' + [string]$o.Name)] = $true }
         Log ('existing backup loaded: ' + $items.Count + ' entries (originals preserved)')
     } catch { Log ('WARN: cannot parse existing backup, starting fresh: ' + $_.Exception.Message) }
 }

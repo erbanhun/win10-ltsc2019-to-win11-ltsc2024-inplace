@@ -11,25 +11,30 @@
 #>
 param(
     [int]$DiskNumber = 0,
-    [string]$BackupDir = 'D:\pre-upgrade-backup'
+    [string]$BackupDir
 )
 $ErrorActionPreference = 'Continue'
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) { Write-Host 'ERROR: run this script as Administrator.'; exit 1 }
+if (-not $BackupDir) { $BackupDir = Join-Path $PSScriptRoot 'pre-upgrade-backup' }
 
 Write-Host '=== disk layout before ==='
 Get-Disk -Number $DiskNumber | Select-Object Number, FriendlyName, PartitionStyle, @{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}, IsBoot, IsSystem | Format-List
 Get-Partition -DiskNumber $DiskNumber | Sort-Object Offset | Select-Object PartitionNumber, DriveLetter, @{n='OffsetGB';e={[math]::Round($_.Offset/1GB,3)}}, @{n='SizeGB';e={[math]::Round($_.Size/1GB,3)}}, IsActive, IsBoot, IsSystem, Type | Format-Table -AutoSize
 
-if (-not (Test-Path -LiteralPath $BackupDir)) {
-    Write-Host ('WARNING: backup folder not found: ' + $BackupDir)
+$backupFiles = @()
+if (Test-Path -LiteralPath $BackupDir) { $backupFiles = @(Get-ChildItem -LiteralPath $BackupDir -Force -ErrorAction SilentlyContinue) }
+if ($backupFiles.Count -eq 0) {
+    Write-Host ('WARNING: backup folder is missing or empty: ' + $BackupDir)
+    $ansB = Read-Host 'A 1 MiB MBR backup + C: image are strongly recommended first. Type YES to continue WITHOUT backup, anything else aborts'
+    if ($ansB -cne 'YES') { Write-Host 'Aborted.'; exit 0 }
 } else {
-    Write-Host ('Backup folder content (' + $BackupDir + '):')
-    Get-ChildItem -LiteralPath $BackupDir -Force | ForEach-Object { '  {0,12:N0}  {1}' -f $(if ($_.PSIsContainer) { 0 } else { $_.Length }), $_.Name }
+    Write-Host ('Backup folder content (' + $BackupDir + '), ' + $backupFiles.Count + ' item(s):')
+    $backupFiles | ForEach-Object { '  {0,12:N0}  {1}' -f $(if ($_.PSIsContainer) { 0 } else { $_.Length }), $_.Name }
+    $ans0 = Read-Host 'Have you made the 1 MiB MBR backup AND a C: partition image, and is BitLocker off? Type Y to continue'
+    if ($ans0 -notmatch '^[Yy]') { Write-Host 'Aborted.'; exit 0 }
 }
-$ans0 = Read-Host 'Have you made the 1 MiB MBR backup AND a C: partition image, and is BitLocker off? Type Y to continue'
-if ($ans0 -notmatch '^[Yy]') { Write-Host 'Aborted.'; exit 0 }
 
 Write-Host ''
 Write-Host '=== mbr2gpt /validate (read-only) ==='

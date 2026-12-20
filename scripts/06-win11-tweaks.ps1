@@ -27,7 +27,7 @@ if ($Revert) {
     if (-not (Test-Path -LiteralPath $bkFile)) { Write-Host ('ERROR: backup not found: ' + $bkFile); exit 1 }
     $bk = Get-Content -LiteralPath $bkFile -Raw -Encoding UTF8 | ConvertFrom-Json
     Log 'RESTORE tweaks from backup'
-    foreach ($it in @($bk.Reg)) {
+    foreach ($it in @($bk.Reg | Where-Object { $_ })) {
         $p = [string]$it.Path; $n = [string]$it.Name
         try {
             if (-not (Test-Path -LiteralPath $p)) { New-Item -Path $p -Force | Out-Null }
@@ -45,14 +45,14 @@ if ($Revert) {
             Log ('  restored ' + $p + ' :: ' + $n + ' = ' + $it.Value + ' (' + $it.Kind + ')')
         } catch { Log ('  FAIL ' + $p + ' :: ' + $n + ' -> ' + $_.Exception.Message) }
     }
-    foreach ($s in @($bk.Svc)) {
+    foreach ($s in @($bk.Svc | Where-Object { $_ })) {
         try {
             Set-Service -Name ([string]$s.Name) -StartupType ([string]$s.OldStart) -ErrorAction Stop
             if ($s.OldStart -match 'Automatic') { Start-Service -Name ([string]$s.Name) -ErrorAction SilentlyContinue }
             Log ('  service ' + $s.Name + ' -> ' + $s.OldStart)
         } catch { Log ('  FAIL service ' + $s.Name + ' -> ' + $_.Exception.Message) }
     }
-    foreach ($t in @($bk.Task)) {
+    foreach ($t in @($bk.Task | Where-Object { $_ })) {
         try { Enable-ScheduledTask -TaskPath ([string]$t.TaskPath) -TaskName ([string]$t.TaskName) -ErrorAction Stop | Out-Null; Log ('  task enabled: ' + $t.TaskName) }
         catch { Log ('  FAIL task ' + $t.TaskName + ' -> ' + $_.Exception.Message) }
     }
@@ -146,9 +146,9 @@ $seen = @{}
 if (Test-Path -LiteralPath $bkFile) {
     try {
         $old = Get-Content -LiteralPath $bkFile -Raw -Encoding UTF8 | ConvertFrom-Json
-        foreach ($o in @($old.Reg)) { [void]$items.Add($o); $seen[([string]$o.Path + '|' + [string]$o.Name)] = $true }
-        foreach ($o in @($old.Svc)) { [void]$svcs.Add($o) }
-        foreach ($o in @($old.Task)) { [void]$tasks.Add($o) }
+        foreach ($o in @($old.Reg | Where-Object { $_ })) { [void]$items.Add($o); $seen[([string]$o.Path + '|' + [string]$o.Name)] = $true }
+        foreach ($o in @($old.Svc | Where-Object { $_ })) { [void]$svcs.Add($o) }
+        foreach ($o in @($old.Task | Where-Object { $_ })) { [void]$tasks.Add($o) }
         Log ('existing backup loaded: reg=' + $items.Count + ' svc=' + $svcs.Count + ' task=' + $tasks.Count)
     } catch { Log ('WARN: cannot parse existing backup, starting fresh: ' + $_.Exception.Message) }
 }

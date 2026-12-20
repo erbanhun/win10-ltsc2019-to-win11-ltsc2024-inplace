@@ -60,9 +60,9 @@ flowchart TD
 | 时间 | 阶段 | 耗时 | 说明 |
 |---|---|---|---|
 | 前几天 | 存量清理 | — | 用户先把 C 盘 5.9 GB 清到约 15 GB，本指南里的清理又实际腾出约 13 GB（清到 29.9 GB） |
-| D0 23:00 | 备份 | 约 30 分钟 | 1 MiB 分区表备份 + `wbadmin` 失败 + 改用 DiskGenius 做 C 分区镜像（32 GB） |
-| D0 23:20 | 升级前准备 | 10 分钟 | 卸载 VirtualBox 6.1.4 并清其驱动残留；确认 VMware 已是 17.x |
-| D0 23:30 → D1 01:00 | Windows Update 打 LTSC 2019 补丁 | 约 1.5 小时 | 3 轮更新 + 2 次重启（`17763.316` → `9625`） |
+| D0 23:14 → D1 00:14 | 备份 | 约 1 小时 | 1 MiB 分区表备份 + `wbadmin` 尝试失败 + 改用 DiskGenius 做 C 分区镜像（32 GB） |
+| D0 23:30 | 升级前准备 | 10 分钟 | 卸载 VirtualBox 6.1.4 并清其驱动残留；确认 VMware 已是 17.x |
+| D1 00:16 → 00:57 | Windows Update 打 LTSC 2019 补丁 | 约 40 分钟 | 3 轮更新 + 2 次重启（`17763.316` → `9625`） |
 | D1 01:00 → 01:58 | 补丁后回收空间 | 约 1 小时 | `DISM /StartComponentCleanup`（WinSxS 16.42 → 8.31 GB） |
 | D1 09:00 | 空间回收收尾 | 20 分钟 | 清 `SoftwareDistribution`、传递优化缓存、Temp、卷影副本（+3.3 GB），总计回到 29.85 GB |
 | D1 09:15 | **MBR → GPT** | 44 秒 | `mbr2gpt /validate` 通过后 `/convert` 成功 |
@@ -116,8 +116,9 @@ flowchart TD
 
 ## 七、脚本使用约定
 
-- 全部脚本需 **Windows PowerShell 5.1+**，并**以管理员身份**在“Windows PowerShell(管理员)”或管理员终端中运行。
-- 所有写操作先写日志；涉及注册表/服务的脚本请先看对应文档说明。
+- 全部脚本需 **Windows PowerShell 5.1+**。除 `01-preflight-check.ps1` 外均需**以管理员身份**在“Windows PowerShell(管理员)”或管理员终端中运行。
+- `01-preflight-check.ps1` 为只读体检，普通 PowerShell 即可运行（TPM 明细与 BitLocker 状态需管理员权限才能读取，脚本会给出提示）。
+- 多半脚本会写日志或备份文件（脚本所在目录）；涉及注册表/服务的脚本请先看对应文档说明，并保留生成 `*-backup.json` 以便 `-Revert`。
 - 运行环境：Windows 10 1809 及以上 / Windows 11；部分脚本仅针对“企业版 LTSC 2024 原地升级”场景。
 
 ---
